@@ -1,0 +1,42 @@
+# Terraform local state and working directory
+.terraform/
+terraform.tfstate
+terraform.tfstate.*
+*.tfplan
+plan.out
+crash.log
+crash.*.log
+
+# Terraform local variable files
+*.tfvars
+*.tfvars.json
+
+# Terraform override files
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# Local CLI credentials/config
+.terraformrc
+terraform.rc
+.env
+.env.*
+!.env.example
+
+# Local operational inventory
+hosts.ini
+
+# Ansible retry artifacts
+*.retry
+
+# OS and editor files
+.DS_Store
+.vscode/
+.idea/
+
+# SSH Keys e Certificados
+*.pem
+*.pub
+id_rsa*
+*.key

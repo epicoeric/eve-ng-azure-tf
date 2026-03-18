@@ -1,0 +1,43 @@
+---
+- name: Provisionar EVE-NG no Ubuntu 20.04
+  hosts: eveng
+  become: yes 
+  gather_facts: no # Desliga a coleta inicial que estava causando o erro
+
+  pre_tasks:
+    - name: Bootstrap - Instalar Python 3.9 via shell puro (bypassing modules)
+      raw: apt-get update && apt-get install -y python3.9
+      
+    - name: Dizer ao Ansible para usar o Python 3.9 recém-instalado
+      set_fact:
+        ansible_python_interpreter: /usr/bin/python3.9
+
+    - name: Agora sim, coletar os fatos do sistema com o interpretador correto
+      setup:
+
+  tasks:
+    - name: Atualizar os pacotes do SO (apt update & upgrade)
+      apt:
+        update_cache: yes
+        upgrade: dist
+      environment:
+        DEBIAN_FRONTEND: noninteractive
+
+    - name: Modificar o GRUB para suportar nomes de interface de rede nativos
+      replace:
+        path: /etc/default/grub
+        regexp: '^GRUB_CMDLINE_LINUX_DEFAULT=".*"$'
+        replace: 'GRUB_CMDLINE_LINUX_DEFAULT="net.ifnames=0 noquiet"'
+      notify: update grub
+
+    - name: Baixar e executar o script de instalação do EVE-NG Community
+      shell: |
+        wget -O - https://www.eve-ng.net/focal/install-eve.sh | bash -i
+      args:
+        executable: /bin/bash
+      environment:
+        DEBIAN_FRONTEND: noninteractive
+
+  handlers:
+    - name: update grub
+      command: update-grub
